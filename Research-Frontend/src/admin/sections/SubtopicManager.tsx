@@ -105,9 +105,8 @@ const SubtopicManager = () => {
     const formData = new FormData();
     formData.append("video", file);
     formData.append("subtopicId", subtopicId);
-    await api.post("/api/videos", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    await api.post("/api/videos", formData);
+
   };
 
   const handleCreate = async (event: React.FormEvent<HTMLFormElement>) => {

@@ -65,9 +65,8 @@ const HeroAndFellowsManager = () => {
       const formData = new FormData();
       formData.append("video", file);
 
-      const { data } = await api.post("/api/videos", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const { data } = await api.post("/api/videos", formData);
+
 
       // Set as hero video
       await api.post(`/api/videos/${data.video.id}/hero`);
@@ -111,9 +110,7 @@ const HeroAndFellowsManager = () => {
         const formData = new FormData();
         formData.append("video", videoFile);
         
-        const { data } = await api.post("/api/videos", formData, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
+        const { data } = await api.post("/api/videos", formData);
         videoId = data.video.id;
       }
       
@@ -156,10 +153,8 @@ const HeroAndFellowsManager = () => {
       const formData = new FormData();
       formData.append("video", editVideoFile);
       
-      const { data } = await api.post("/api/videos", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      
+      const { data } = await api.post("/api/videos", formData);
+
       // Update fellow with new video
       await api.patch(`/api/research-fellows/${editFellow.id}`, {
         videoId: data.video.id,
