@@ -1,43 +1,56 @@
-export type Category = {
+export type Location = {
   id: string;
   name: string;
   description: string | null;
   created_at: string;
 };
 
-export type Topic = {
+export type Community = {
   id: string;
-  category_id: string;
+  location_id: string;
   name: string;
   description: string | null;
   created_at: string;
 };
 
-export type Subtopic = {
+export type Field = {
   id: string;
-  topic_id: string;
   name: string;
   description: string | null;
-  has_animated_docs: boolean;
   created_at: string;
 };
 
 export type Document = {
   id: string;
-  subtopic_id: string;
+  field_id: string;
   title: string;
   url: string;
   description: string | null;
   created_at: string;
 };
 
+export type CommunityField = {
+  id: string;
+  community_id: string;
+  field_id: string;
+  description: string | null;
+  created_at: string;
+  community_name: string;
+  field_name: string;
+  field_description: string | null;
+  location_id: string;
+  location_name: string;
+  media_count: number;
+};
+
 export type Video = {
   id: string;
-  subtopic_id: string | null;
+  community_field_id: string | null;
   original_name: string;
   url: string;
   thumbnail_url?: string;
   is_hero?: boolean;
+  is_intro?: boolean;
   created_at: string;
   mime_type: string;
   size_bytes: number;
@@ -50,9 +63,9 @@ export type Fellow = {
   affiliation: string | null;
   bio: string | null;
   avatar_url: string | null;
-  video_id: string | null;
   created_at: string;
-  video?: {
+  media: Array<{
+    id: string;
     filename: string;
     original_name: string;
     storage_path: string;
@@ -60,7 +73,13 @@ export type Fellow = {
     size_bytes: number;
     thumbnail_url?: string;
     url: string;
-  } | null;
+    created_at?: string;
+  }>;
 };
 
-export type SectionKey = "categories" | "topics" | "subtopics" | "documents" | "hero-and-fellows";
+export type SectionKey =
+  | "locations"
+  | "communities"
+  | "fields"
+  | "homepage-media"
+  | "fellows";

@@ -1,39 +1,54 @@
 import { useEffect, useMemo, useState } from "react";
+import { getUserFacingErrorMessage } from "@/lib/errorMessage";
 import type {
-  BackendCategory,
-  BackendTopic,
-  BackendSubtopic,
-  Category,
-  Topic,
-  Subtopic,
+  BackendCommunity,
+  BackendCommunityField,
+  BackendField,
+  BackendLocation,
+  Community,
+  CommunityField,
+  Field,
+  Location,
 } from "@/types/research";
 
-const mapCategory = (category: BackendCategory): Category => ({
-  id: category.id,
-  title: category.name,
-  description: category.description ?? null,
+const mapLocation = (location: BackendLocation): Location => ({
+  id: location.id,
+  title: location.name,
+  description: location.description ?? null,
 });
 
-const mapTopic = (topic: BackendTopic): Topic => ({
-  id: topic.id,
-  categoryId: topic.category_id,
-  title: topic.name,
-  description: topic.description ?? null,
+const mapCommunity = (community: BackendCommunity): Community => ({
+  id: community.id,
+  locationId: community.location_id,
+  title: community.name,
+  description: community.description ?? null,
 });
 
-const mapSubtopic = (subtopic: BackendSubtopic): Subtopic => ({
-  id: subtopic.id,
-  topicId: subtopic.topic_id,
-  title: subtopic.name,
-  description: subtopic.description ?? null,
-  hasAnimatedDocs: subtopic.has_animated_docs,
+const mapField = (field: BackendField): Field => ({
+  id: field.id,
+  title: field.name,
+  description: field.description ?? null,
+});
+
+const mapCommunityField = (communityField: BackendCommunityField): CommunityField => ({
+  id: communityField.id,
+  communityId: communityField.community_id,
+  fieldId: communityField.field_id,
+  locationId: communityField.location_id,
+  title: communityField.field_name,
+  description: communityField.description ?? null,
+  locationTitle: communityField.location_name,
+  communityTitle: communityField.community_name,
+  fieldDescription: communityField.field_description ?? null,
+  mediaCount: communityField.media_count,
 });
 
 export const useResearchCatalog = () => {
   const apiBaseUrl = useMemo(() => import.meta.env.VITE_API_URL, []);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [topics, setTopics] = useState<Topic[]>([]);
-  const [subtopics, setSubtopics] = useState<Subtopic[]>([]);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [communities, setCommunities] = useState<Community[]>([]);
+  const [fields, setFields] = useState<Field[]>([]);
+  const [communityFields, setCommunityFields] = useState<CommunityField[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,19 +67,21 @@ export const useResearchCatalog = () => {
     };
 
     Promise.all([
-      fetchJson("/api/categories?limit=100"),
-      fetchJson("/api/topics?limit=100"),
-      fetchJson("/api/subtopics?limit=100"),
+      fetchJson("/api/locations?limit=100"),
+      fetchJson("/api/communities?limit=500"),
+      fetchJson("/api/fields?limit=500"),
+      fetchJson("/api/community-fields?limit=1000"),
     ])
-      .then(([categoriesResponse, topicsResponse, subtopicsResponse]) => {
+      .then(([locationsResponse, communitiesResponse, fieldsResponse, communityFieldsResponse]) => {
         if (!isActive) return;
-        setCategories((categoriesResponse.categories || []).map(mapCategory));
-        setTopics((topicsResponse.topics || []).map(mapTopic));
-        setSubtopics((subtopicsResponse.subtopics || []).map(mapSubtopic));
+        setLocations((locationsResponse.locations || []).map(mapLocation));
+        setCommunities((communitiesResponse.communities || []).map(mapCommunity));
+        setFields((fieldsResponse.fields || []).map(mapField));
+        setCommunityFields((communityFieldsResponse.communityFields || []).map(mapCommunityField));
       })
       .catch((fetchError) => {
         if (!isActive) return;
-        setError(fetchError instanceof Error ? fetchError.message : "Failed to load catalog");
+        setError(getUserFacingErrorMessage(fetchError, "Unable to load the research catalog."));
       })
       .finally(() => {
         if (!isActive) return;
@@ -76,5 +93,5 @@ export const useResearchCatalog = () => {
     };
   }, [apiBaseUrl]);
 
-  return { categories, topics, subtopics, loading, error };
+  return { locations, communities, fields, communityFields, loading, error };
 };

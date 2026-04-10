@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { getUserFacingErrorMessage } from "@/lib/errorMessage";
 
 export type GalleryCategory = {
   id: string;
@@ -124,7 +125,7 @@ export const useGalleryMedia = () => {
       })
       .catch((fetchError) => {
         if (!isActive) return;
-        setError(fetchError instanceof Error ? fetchError.message : "Failed to fetch gallery data");
+        setError(getUserFacingErrorMessage(fetchError, "Unable to load the gallery right now."));
       })
       .finally(() => {
         if (!isActive) return;

@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, PanelLeft } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useMenu } from "@/contexts/MenuContext";
 import { useResearch } from "@/contexts/ResearchContext";
 import GlobalAudioControl from "./GlobalAudioControl";
 
@@ -18,8 +17,7 @@ const navLinks = [
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isSidebarOpen, toggleSidebar, toggleMenu, openSidebar } = useMenu();
-  const { clearSelection } = useResearch();
+  const { clearSelection, activeExplorerSection, setActiveExplorerSection } = useResearch();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleHomeClick = () => {
@@ -28,14 +26,13 @@ const Navbar = () => {
 
   const isHomePage = location.pathname === "/";
 
-  const openResearchMenu = () => {
+  const openExplorer = (section: "researchers" | "topics") => {
     clearSelection();
+    setActiveExplorerSection(section);
     if (isHomePage) {
-      toggleSidebar();
       return;
     }
     navigate("/");
-    setTimeout(() => openSidebar(), 60);
   };
 
   return (
@@ -46,58 +43,57 @@ const Navbar = () => {
       className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border/50"
     >
       <nav className="container mx-auto px-6 h-16 flex items-center gap-6">
-        {/* Left cluster: Menu + Logo */}
         <div className="flex items-center gap-3">
-          <button
-            onClick={openResearchMenu}
-            className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-            aria-label="Toggle topics menu"
-            aria-expanded={isSidebarOpen}
-            aria-controls="topics-sidebar"
-          >
-            <PanelLeft className={cn(
-              "w-5 h-5 transition-transform duration-200",
-              !isSidebarOpen && isHomePage && "rotate-180"
-            )} />
-            <span className="text-sm font-medium">Menu</span>
-          </button>
-
-          {/* Logo */}
           <Link 
             to="/" 
             onClick={handleHomeClick}
-            className="flex items-center gap-3 group"
+            className="group"
           >
-            <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-              <span className="text-primary font-display text-xl">DR</span>
-            </div>
-            <span className="font-display text-xl tracking-wider text-foreground group-hover:text-primary transition-colors hidden sm:block">
-              DOC RESEARCH
+            <span className="font-display text-xl tracking-wider text-foreground group-hover:text-primary transition-colors">
+              Home
             </span>
           </Link>
         </div>
 
-        {/* Desktop Navigation Links */}
         <div className="hidden md:flex items-center gap-8">
-          <Link
-            to="/"
-            onClick={handleHomeClick}
+          <button
+            type="button"
+            onClick={() => openExplorer("topics")}
             className={cn(
               "relative text-sm font-medium tracking-wide transition-colors",
-              location.pathname === "/"
+              isHomePage && activeExplorerSection === "topics"
                 ? "text-primary"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            Home
-            {location.pathname === "/" && (
+            Topics
+            {isHomePage && activeExplorerSection === "topics" && (
               <motion.div
                 layoutId="navbar-indicator"
                 className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary"
                 transition={{ type: "spring", stiffness: 380, damping: 30 }}
               />
             )}
-          </Link>
+          </button>
+          <button
+            type="button"
+            onClick={() => openExplorer("researchers")}
+            className={cn(
+              "relative text-sm font-medium tracking-wide transition-colors",
+              isHomePage && activeExplorerSection === "researchers"
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Researchers
+            {isHomePage && activeExplorerSection === "researchers" && (
+              <motion.div
+                layoutId="navbar-indicator"
+                className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary"
+                transition={{ type: "spring", stiffness: 380, damping: 30 }}
+              />
+            )}
+          </button>
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -121,15 +117,12 @@ const Navbar = () => {
           ))}
         </div>
 
-        {/* Right side controls */}
         <div className="flex items-center gap-3 ml-auto">
           <GlobalAudioControl />
-          
-          {/* Mobile menu button */}
+
           <button
             onClick={() => {
               setMobileMenuOpen(!mobileMenuOpen);
-              if (!mobileMenuOpen && isHomePage) toggleMenu();
             }}
             className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
             aria-label="Toggle menu"
@@ -153,21 +146,36 @@ const Navbar = () => {
             className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border/50 overflow-hidden"
           >
             <div className="container mx-auto px-6 py-4 space-y-2">
-              <Link
-                to="/"
+              <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  handleHomeClick();
+                  openExplorer("topics");
                 }}
                 className={cn(
-                  "block py-3 px-4 rounded-lg text-sm font-medium transition-colors",
-                  location.pathname === "/"
+                  "block w-full py-3 px-4 rounded-lg text-left text-sm font-medium transition-colors",
+                  isHomePage && activeExplorerSection === "topics"
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
-                Home
-              </Link>
+                Topics
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openExplorer("researchers");
+                }}
+                className={cn(
+                  "block w-full py-3 px-4 rounded-lg text-left text-sm font-medium transition-colors",
+                  isHomePage && activeExplorerSection === "researchers"
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                Researchers
+              </button>
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -183,18 +191,6 @@ const Navbar = () => {
                   {link.label}
                 </Link>
               ))}
-
-              {/* Explore Research Button - Only on home page */}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  openResearchMenu();
-                }}
-                className="w-full mt-2 py-3 px-4 bg-primary text-primary-foreground text-sm font-medium rounded-lg flex items-center justify-center gap-2"
-              >
-                <Menu className="w-4 h-4" />
-                Explore Research
-              </button>
             </div>
           </motion.div>
         )}

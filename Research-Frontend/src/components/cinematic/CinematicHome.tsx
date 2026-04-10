@@ -1,17 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { useResearch } from "@/contexts/ResearchContext";
 import { useTopicVideos } from "@/hooks/useTopicVideos";
-import CinematicSidebar from "./CinematicSidebar";
 import CinematicVideoGrid from "./CinematicVideoGrid";
 import CinematicPlayer from "./CinematicPlayer";
 import CinematicHero from "./CinematicHero";
-import FellowsStrip from "./FellowsStrip";
 import CinematicExplorerPanel from "./CinematicExplorerPanel";
 import type { FellowResearcher, FellowVideo, Video } from "@/types/research";
-
-type SidebarSection = "none" | "researchers" | "topics";
 
 const toFellowVideo = (
   fellowId: string,
@@ -19,7 +15,7 @@ const toFellowVideo = (
   fellowVideo: FellowVideo,
 ): Video => ({
   id: `${fellowId}:${fellowVideo.filename}`,
-  topicId: null,
+  communityFieldId: null,
   title: fellowVideo.original_name || `${fellowName} media`,
   description: "",
   duration: "00:00",
@@ -30,27 +26,28 @@ const toFellowVideo = (
       "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&q=80",
   mediaUrl: fellowVideo.url,
   mediaType: fellowVideo.mime_type.startsWith("image/") ? "image" : "video",
+  mimeType: fellowVideo.mime_type,
   tags: [],
 });
 
 const CinematicHome = () => {
-  const [activeSection, setActiveSection] = useState<SidebarSection>("none");
   const {
-    selectedCategory,
-    selectedTopic,
+    selectedLocation,
+    selectedField,
     selectedFellow,
     selectedVideo,
-    setSelectedCategory,
-    setSelectedTopic,
+    activeExplorerSection,
+    setSelectedLocation,
+    setSelectedField,
     setSelectedFellow,
     setSelectedVideo,
+    setActiveExplorerSection,
   } = useResearch();
 
-  const { videos, loading, error } = useTopicVideos(selectedTopic?.id);
-  const fellowVideos =
-    selectedFellow?.video
-      ? [toFellowVideo(selectedFellow.id, selectedFellow.name, selectedFellow.video)]
-      : [];
+  const { videos, loading, error } = useTopicVideos(selectedField?.id);
+  const fellowVideos = (selectedFellow?.media || []).map((item) =>
+    toFellowVideo(selectedFellow!.id, selectedFellow!.name, item)
+  );
   const selectedImage = selectedVideo?.mediaType === "image" ? selectedVideo : null;
 
   useEffect(() => {
@@ -70,36 +67,24 @@ const CinematicHome = () => {
     setSelectedVideo(null);
   };
 
-  const handleSelectSection = (section: Exclude<SidebarSection, "none">) => {
-    setActiveSection(section);
-    setSelectedVideo(null);
-    setSelectedCategory(null);
-    setSelectedTopic(null);
-    setSelectedFellow(null);
-  };
-
   const handleSelectFellow = (fellow: FellowResearcher) => {
     setSelectedVideo(null);
-    setSelectedCategory(null);
-    setSelectedTopic(null);
+    setSelectedLocation(null);
+    setSelectedField(null);
     setSelectedFellow(fellow);
-    setActiveSection("researchers");
+    setActiveExplorerSection("researchers");
   };
 
   const handleCloseExplorer = () => {
-    setActiveSection("none");
-    setSelectedCategory(null);
-    setSelectedTopic(null);
+    setActiveExplorerSection("none");
+    setSelectedLocation(null);
+    setSelectedField(null);
     setSelectedFellow(null);
     setSelectedVideo(null);
   };
 
   return (
     <div className="flex h-[calc(100vh-4rem)] overflow-hidden">
-      {!selectedVideo && (
-        <CinematicSidebar activeSection={activeSection} onSelectSection={handleSelectSection} />
-      )}
-
       <div className="flex-1 flex flex-col overflow-hidden">
         <AnimatePresence mode="wait">
           {selectedVideo && selectedVideo.mediaType === "video" ? (
@@ -113,8 +98,8 @@ const CinematicHome = () => {
             >
               <CinematicPlayer
                 video={selectedVideo}
-                categoryTitle={selectedFellow ? "Fellow Researchers" : selectedCategory?.title}
-                topicTitle={selectedFellow ? selectedFellow.name : selectedTopic?.title}
+                categoryTitle={selectedFellow ? "Fellow Researchers" : selectedLocation?.title}
+                topicTitle={selectedFellow ? selectedFellow.name : selectedField?.title}
                 onSelectVideo={setSelectedVideo}
                 onClose={handleClosePlayer}
               />
@@ -160,12 +145,12 @@ const CinematicHome = () => {
                 onBack={() => {
                   setSelectedFellow(null);
                   setSelectedVideo(null);
-                  setActiveSection("researchers");
+                  setActiveExplorerSection("researchers");
                 }}
                 backLabel="Back to Researchers"
               />
             </motion.div>
-          ) : selectedTopic ? (
+          ) : selectedField ? (
             <motion.div
               key="grid"
               initial={{ opacity: 0 }}
@@ -185,21 +170,22 @@ const CinematicHome = () => {
               ) : (
                 <CinematicVideoGrid
                   videos={videos}
-                  categoryTitle={selectedCategory?.title}
-                  topicTitle={selectedTopic?.title}
+                  categoryTitle={selectedLocation?.title}
+                  topicTitle={selectedField.title}
+                  subtitle={selectedField.communityTitle}
                   onSelectVideo={setSelectedVideo}
                   onBack={() => {
-                    setSelectedTopic(null);
+                    setSelectedField(null);
                     setSelectedVideo(null);
-                    setActiveSection("topics");
+                    setActiveExplorerSection("topics");
                   }}
-                  backLabel="Back to Topics"
+                  backLabel="Back to Fields"
                 />
               )}
             </motion.div>
-          ) : activeSection !== "none" ? (
+          ) : activeExplorerSection !== "none" ? (
             <motion.div
-              key={`explorer-${activeSection}`}
+              key={`explorer-${activeExplorerSection}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -214,17 +200,17 @@ const CinematicHome = () => {
                 <X className="h-4 w-4" />
               </button>
               <CinematicExplorerPanel
-                section={activeSection}
+                section={activeExplorerSection}
                 selectedFellowId={selectedFellow?.id}
-                selectedTopicId={selectedTopic?.id}
+                selectedTopicId={selectedField?.id}
                 onSelectFellow={handleSelectFellow}
                 onBackToHome={handleCloseExplorer}
-                onSelectTopic={(category, topic) => {
-                  setSelectedCategory(category);
-                  setSelectedTopic(topic);
+                onSelectTopic={(location, field) => {
+                  setSelectedLocation(location);
+                  setSelectedField(field);
                   setSelectedFellow(null);
                   setSelectedVideo(null);
-                  setActiveSection("topics");
+                  setActiveExplorerSection("topics");
                 }}
               />
             </motion.div>
@@ -238,7 +224,6 @@ const CinematicHome = () => {
               className="flex-1 flex flex-col overflow-hidden"
             >
               <CinematicHero />
-              <FellowsStrip />
             </motion.div>
           )}
         </AnimatePresence>

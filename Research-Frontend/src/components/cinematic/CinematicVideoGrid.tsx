@@ -7,6 +7,7 @@ interface CinematicVideoGridProps {
   onSelectVideo: (video: Video) => void;
   categoryTitle?: string;
   topicTitle?: string;
+  subtitle?: string;
   onBack?: () => void;
   backLabel?: string;
 }
@@ -16,13 +17,14 @@ const CinematicVideoGrid = ({
   onSelectVideo,
   categoryTitle,
   topicTitle,
+  subtitle,
   onBack,
   backLabel = "Back",
 }: CinematicVideoGridProps) => {
   if (videos.length === 0) {
     return (
       <div className="flex-1 flex items-center justify-center text-muted-foreground p-6 md:p-8">
-        No media available for this topic.
+        No media available for this field.
       </div>
     );
   }
@@ -45,10 +47,11 @@ const CinematicVideoGrid = ({
               {backLabel}
             </button>
           )}
-          <p className="text-primary text-sm mb-1">Topic: {categoryTitle}</p>
+          <p className="text-primary text-sm mb-1">Location: {categoryTitle}</p>
           <h1 className="font-display text-3xl md:text-4xl text-foreground tracking-wider">
             {topicTitle}
           </h1>
+          {subtitle && <p className="mt-1 text-sm text-muted-foreground">Community: {subtitle}</p>}
         </motion.div>
       )}
 

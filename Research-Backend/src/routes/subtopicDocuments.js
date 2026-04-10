@@ -12,27 +12,27 @@ const getPagination = (query) => {
 };
 
 router.get("/", async (req, res) => {
-  const { subtopicId } = req.query;
+  const { fieldId } = req.query;
   const { page, limit, offset } = getPagination(req.query);
 
-  if (!subtopicId) {
-    return res.status(400).json({ error: "subtopicId is required" });
+  if (!fieldId) {
+    return res.status(400).json({ error: "fieldId is required" });
   }
 
   try {
     const result = await query(
-      `SELECT id, subtopic_id, title, url, description, created_at
-       FROM subtopic_documents
-       WHERE subtopic_id = $1
+      `SELECT id, field_id, title, url, description, created_at
+       FROM field_documents
+       WHERE field_id = $1
        ORDER BY created_at DESC
        LIMIT $2 OFFSET $3`,
-      [subtopicId, limit, offset]
+      [fieldId, limit, offset]
     );
     const countResult = await query(
       `SELECT COUNT(*)::int AS total
-       FROM subtopic_documents
-       WHERE subtopic_id = $1`,
-      [subtopicId]
+       FROM field_documents
+       WHERE field_id = $1`,
+      [fieldId]
     );
     const total = countResult.rows[0]?.total || 0;
     return res.json({ documents: result.rows, page, limit, total });
@@ -46,8 +46,8 @@ router.get("/:id", async (req, res) => {
 
   try {
     const result = await query(
-      `SELECT id, subtopic_id, title, url, description, created_at
-       FROM subtopic_documents
+      `SELECT id, field_id, title, url, description, created_at
+       FROM field_documents
        WHERE id = $1`,
       [id]
     );
@@ -63,10 +63,10 @@ router.get("/:id", async (req, res) => {
 });
 
 router.post("/", requireAuth, async (req, res) => {
-  const { subtopicId, title, url, description } = req.body || {};
+  const { fieldId, title, url, description } = req.body || {};
 
-  if (!subtopicId) {
-    return res.status(400).json({ error: "subtopicId is required" });
+  if (!fieldId) {
+    return res.status(400).json({ error: "fieldId is required" });
   }
 
   if (!title || !url) {
@@ -75,15 +75,15 @@ router.post("/", requireAuth, async (req, res) => {
 
   try {
     const result = await query(
-      `INSERT INTO subtopic_documents (subtopic_id, title, url, description)
+      `INSERT INTO field_documents (field_id, title, url, description)
        VALUES ($1, $2, $3, $4)
-       RETURNING id, subtopic_id, title, url, description, created_at`,
-      [subtopicId, title, url, description || null]
+       RETURNING id, field_id, title, url, description, created_at`,
+      [fieldId, title, url, description || null]
     );
     return res.status(201).json({ document: result.rows[0] });
   } catch (error) {
     if (error?.code === "23503") {
-      return res.status(400).json({ error: "subtopicId does not exist" });
+      return res.status(400).json({ error: "fieldId does not exist" });
     }
     return res.status(500).json({ error: "Failed to create document" });
   }
@@ -99,12 +99,12 @@ router.patch("/:id", requireAuth, async (req, res) => {
 
   try {
     const result = await query(
-      `UPDATE subtopic_documents
+      `UPDATE field_documents
        SET title = COALESCE($1, title),
            url = COALESCE($2, url),
            description = COALESCE($3, description)
        WHERE id = $4
-       RETURNING id, subtopic_id, title, url, description, created_at`,
+       RETURNING id, field_id, title, url, description, created_at`,
       [title || null, url || null, description ?? null, id]
     );
 
@@ -123,7 +123,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
 
   try {
     const result = await query(
-      `DELETE FROM subtopic_documents
+      `DELETE FROM field_documents
        WHERE id = $1
        RETURNING id`,
       [id]

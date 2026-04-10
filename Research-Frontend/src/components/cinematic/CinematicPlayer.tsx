@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, FileText, X, Info } from "lucide-react";
 import type { Video } from "@/types/research";
 import { useAudio } from "@/contexts/AudioContext";
-import { useMenu } from "@/contexts/MenuContext";
 import DocumentDrawer from "@/components/video/DocumentDrawer";
 
 interface CinematicPlayerProps {
@@ -19,11 +18,11 @@ const CinematicPlayer = ({ video, categoryTitle, topicTitle, onSelectVideo: _onS
   const [showControls, setShowControls] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [documentsOpen, setDocumentsOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout>();
   const { globalMuted, globalVolume } = useAudio();
-  const { closeSidebar } = useMenu();
 
   useEffect(() => {
     if (videoRef.current) {
@@ -35,9 +34,12 @@ const CinematicPlayer = ({ video, categoryTitle, topicTitle, onSelectVideo: _onS
   useEffect(() => {
     setIsPlaying(false);
     setCurrentTime(0);
+    setDuration(0);
+    setPlaybackError(null);
     if (videoRef.current) {
       videoRef.current.pause();
       videoRef.current.currentTime = 0;
+      videoRef.current.load();
     }
   }, [video.id]);
 
@@ -49,8 +51,6 @@ const CinematicPlayer = ({ video, categoryTitle, topicTitle, onSelectVideo: _onS
         videoRef.current.play().catch(() => {
           setIsPlaying(false);
         });
-        // Ensure the topics sidebar/menu is closed when playback starts
-        closeSidebar();
       }
     }
   };
@@ -64,7 +64,13 @@ const CinematicPlayer = ({ video, categoryTitle, topicTitle, onSelectVideo: _onS
   const handleLoadedMetadata = () => {
     if (videoRef.current) {
       setDuration(videoRef.current.duration);
+      setPlaybackError(null);
     }
+  };
+
+  const handleVideoError = () => {
+    setPlaybackError("This video could not be loaded in the player.");
+    setIsPlaying(false);
   };
 
   const handleMouseMove = () => {
@@ -104,20 +110,37 @@ const CinematicPlayer = ({ video, categoryTitle, topicTitle, onSelectVideo: _onS
         <div className="aspect-video w-full h-[calc(100vh-4rem)] max-h-[calc(100vh-4rem)]">
           <video
             ref={videoRef}
-            src={video.mediaUrl}
             poster={video.thumbnail}
             className="w-full h-full object-contain"
             loop
             playsInline
             autoPlay
+            preload="metadata"
             muted={globalMuted}
             onClick={togglePlay}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
             onTimeUpdate={handleTimeUpdate}
             onLoadedMetadata={handleLoadedMetadata}
-          />
+            onError={handleVideoError}
+          >
+            <source src={video.mediaUrl} type={video.mimeType} />
+          </video>
         </div>
+
+        {playbackError ? (
+          <div className="absolute inset-x-0 bottom-24 z-20 mx-auto w-fit rounded-2xl border border-rose-400/30 bg-black/70 px-4 py-3 text-sm text-rose-100 backdrop-blur">
+            {playbackError}
+            <a
+              href={video.mediaUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="ml-3 underline underline-offset-4"
+            >
+              Open video
+            </a>
+          </div>
+        ) : null}
 
         {/* Close Button */}
         <button
@@ -140,7 +163,7 @@ const CinematicPlayer = ({ video, categoryTitle, topicTitle, onSelectVideo: _onS
                 {video.title}
               </h1>
               <p className="text-primary text-sm">
-                Topic: {categoryTitle} / {topicTitle}
+                Selection: {categoryTitle} / {topicTitle}
               </p>
               <button className="flex items-center gap-1.5 text-muted-foreground text-sm mt-2 hover:text-foreground transition-colors">
                 <Info className="w-4 h-4" />

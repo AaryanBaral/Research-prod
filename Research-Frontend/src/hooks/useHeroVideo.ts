@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { getUserFacingErrorMessage } from "@/lib/errorMessage";
 import type { BackendVideo, Video } from "@/types/research";
 
 const fallbackThumbnail =
@@ -12,7 +13,7 @@ const mapBackendVideo = (backendVideo: BackendVideo): Video => {
 
   return {
     id: backendVideo.id,
-    topicId: backendVideo.subtopic_id,
+    communityFieldId: backendVideo.community_field_id,
     title: backendVideo.original_name || "Featured media",
     description: "",
     duration: "00:00",
@@ -20,6 +21,7 @@ const mapBackendVideo = (backendVideo: BackendVideo): Video => {
     thumbnail: isImage ? backendVideo.url : backendVideo.thumbnail_url || fallbackThumbnail,
     mediaUrl: backendVideo.url,
     mediaType: isImage ? "image" : "video",
+    mimeType: backendVideo.mime_type,
     tags: [],
   };
 };
@@ -55,7 +57,7 @@ export const useHeroVideo = () => {
       })
       .catch((fetchError) => {
         if (!isActive) return;
-        setError(fetchError instanceof Error ? fetchError.message : "Failed to fetch hero video");
+        setError(getUserFacingErrorMessage(fetchError, "Unable to load the featured video."));
         setVideo(null);
       })
       .finally(() => {

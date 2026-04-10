@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { AudioProvider } from "@/contexts/AudioContext";
-import { MenuProvider } from "@/contexts/MenuContext";
 import { ResearchProvider } from "@/contexts/ResearchContext";
 import Index from "./pages/Index";
 import About from "./pages/About";
@@ -23,30 +22,28 @@ const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <AudioProvider>
-        <MenuProvider>
-          <ResearchProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
-                <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/context" element={<Context />} />
-                  <Route
-                    path="/participatory-storytelling"
-                    element={<ParticipatoryStorytelling />}
-                  />
-                  <Route path="/action-research" element={<ActionResearch />} />
-                  <Route path="/artistic-tools" element={<ArtisticTools />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/admin/*" element={<AdminApp />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </BrowserRouter>
-            </TooltipProvider>
-          </ResearchProvider>
-        </MenuProvider>
+        <ResearchProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/context" element={<Context />} />
+                <Route
+                  path="/participatory-storytelling"
+                  element={<ParticipatoryStorytelling />}
+                />
+                <Route path="/action-research" element={<ActionResearch />} />
+                <Route path="/artistic-tools" element={<ArtisticTools />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/admin/*" element={<AdminApp />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </BrowserRouter>
+          </TooltipProvider>
+        </ResearchProvider>
       </AudioProvider>
     </QueryClientProvider>
   </HelmetProvider>

@@ -4,18 +4,18 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useFellows } from "@/hooks/useFellows";
 import { useResearchCatalog } from "@/hooks/useResearchCatalog";
-import type { Category, FellowResearcher, ResearchTopic, Topic } from "@/types/research";
+import type { Community, CommunityField, FellowResearcher, Location } from "@/types/research";
 
 type ExplorerSection = "researchers" | "topics";
 
-type TopicViewLevel = "categories" | "topics" | "subtopics";
+type TopicViewLevel = "locations" | "communities" | "fields";
 
 interface CinematicExplorerPanelProps {
   section: ExplorerSection;
   selectedTopicId?: string;
   selectedFellowId?: string;
   onSelectFellow: (fellow: FellowResearcher) => void;
-  onSelectTopic: (category: Category, topic: ResearchTopic) => void;
+  onSelectTopic: (location: Location, field: CommunityField) => void;
   onBackToHome?: () => void;
 }
 
@@ -33,76 +33,65 @@ const CinematicExplorerPanel = ({
   onBackToHome,
 }: CinematicExplorerPanelProps) => {
   const { fellows, loading: loadingFellows, error: fellowError } = useFellows();
-  const { categories, topics, subtopics, loading, error } = useResearchCatalog();
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [selectedTopicIdForSubtopics, setSelectedTopicIdForSubtopics] = useState<string | null>(null);
+  const { locations, communities, communityFields, loading, error } = useResearchCatalog();
+  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
+  const [selectedCommunityId, setSelectedCommunityId] = useState<string | null>(null);
 
   useEffect(() => {
-    setSelectedCategoryId(null);
-    setSelectedTopicIdForSubtopics(null);
+    setSelectedLocationId(null);
+    setSelectedCommunityId(null);
   }, [section]);
 
-  const currentCategory = useMemo(
-    () => categories.find((category) => category.id === selectedCategoryId) ?? null,
-    [categories, selectedCategoryId]
+  const currentLocation = useMemo(
+    () => locations.find((location) => location.id === selectedLocationId) ?? null,
+    [locations, selectedLocationId]
   );
 
-  const currentTopic = useMemo(
-    () => topics.find((topic) => topic.id === selectedTopicIdForSubtopics) ?? null,
-    [topics, selectedTopicIdForSubtopics]
+  const currentCommunity = useMemo(
+    () => communities.find((community) => community.id === selectedCommunityId) ?? null,
+    [communities, selectedCommunityId]
   );
 
-  const visibleTopics = useMemo(
-    () => topics.filter((topic) => topic.categoryId === selectedCategoryId),
-    [topics, selectedCategoryId]
+  const visibleCommunities = useMemo(
+    () => communities.filter((community) => community.locationId === selectedLocationId),
+    [communities, selectedLocationId]
   );
 
-  const visibleSubtopics = useMemo(
-    () => subtopics.filter((subtopic) => subtopic.topicId === selectedTopicIdForSubtopics),
-    [subtopics, selectedTopicIdForSubtopics]
+  const visibleFields = useMemo(
+    () => communityFields.filter((communityField) => communityField.communityId === selectedCommunityId),
+    [communityFields, selectedCommunityId]
   );
 
   useEffect(() => {
-    if (selectedCategoryId && !categories.some((category) => category.id === selectedCategoryId)) {
-      setSelectedCategoryId(null);
+    if (selectedLocationId && !locations.some((location) => location.id === selectedLocationId)) {
+      setSelectedLocationId(null);
     }
-  }, [categories, selectedCategoryId]);
+  }, [locations, selectedLocationId]);
 
   useEffect(() => {
-    if (
-      selectedTopicIdForSubtopics &&
-      !topics.some((topic) => topic.id === selectedTopicIdForSubtopics)
-    ) {
-      setSelectedTopicIdForSubtopics(null);
+    if (selectedCommunityId && !communities.some((community) => community.id === selectedCommunityId)) {
+      setSelectedCommunityId(null);
     }
-  }, [topics, selectedTopicIdForSubtopics]);
+  }, [communities, selectedCommunityId]);
 
-  const topicLevel: TopicViewLevel = !selectedCategoryId
-    ? "categories"
-    : !selectedTopicIdForSubtopics
-      ? "topics"
-      : "subtopics";
+  const topicLevel: TopicViewLevel = !selectedLocationId
+    ? "locations"
+    : !selectedCommunityId
+      ? "communities"
+      : "fields";
 
-  const handleTopicClick = (topic: Topic) => {
-    const topicSubtopics = subtopics.filter((subtopic) => subtopic.topicId === topic.id);
-    if (!currentCategory) return;
-
-    if (topicSubtopics.length > 0) {
-      setSelectedTopicIdForSubtopics(topic.id);
-      return;
-    }
-
-    onSelectTopic(currentCategory, topic);
+  const handleCommunityClick = (community: Community) => {
+    setSelectedCommunityId(community.id);
   };
 
   const handleBack = () => {
-    if (topicLevel === "subtopics") {
-      setSelectedTopicIdForSubtopics(null);
+    if (topicLevel === "fields") {
+      setSelectedCommunityId(null);
       return;
     }
 
-    if (topicLevel === "topics") {
-      setSelectedCategoryId(null);
+    if (topicLevel === "communities") {
+      setSelectedLocationId(null);
     }
   };
 
@@ -118,7 +107,7 @@ const CinematicExplorerPanel = ({
             <ArrowLeft className="w-4 h-4" />
           </button>
         )}
-        {section === "topics" && topicLevel !== "categories" && (
+        {section === "topics" && topicLevel !== "locations" && (
           <button
             onClick={handleBack}
             className="p-2 rounded-lg hover:bg-muted transition-colors"
@@ -134,9 +123,9 @@ const CinematicExplorerPanel = ({
           </h2>
           {section === "topics" && (
             <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mt-1">
-              {topicLevel === "categories" && "Select a category"}
-              {topicLevel === "topics" && currentCategory?.title}
-              {topicLevel === "subtopics" && currentTopic?.title}
+              {topicLevel === "locations" && "Select a location"}
+              {topicLevel === "communities" && currentLocation?.title}
+              {topicLevel === "fields" && currentCommunity?.title}
             </p>
           )}
         </div>
@@ -179,71 +168,63 @@ const CinematicExplorerPanel = ({
               {loading && <div className="text-sm text-muted-foreground px-2 py-2">Loading topics...</div>}
               {error && !loading && <div className="text-sm text-destructive px-2 py-2">{error}</div>}
 
-              {!loading && !error && topicLevel === "categories" && (
+              {!loading && !error && topicLevel === "locations" && (
                 <>
-                  {categories.map((category) => (
+                  {locations.map((location) => (
                     <button
-                      key={category.id}
-                      onClick={() => setSelectedCategoryId(category.id)}
+                      key={location.id}
+                      onClick={() => setSelectedLocationId(location.id)}
                       className="w-full text-left rounded-lg border border-border bg-card/30 px-4 py-3 hover:bg-muted/40 transition-colors flex items-center justify-between"
                     >
-                      <span className="text-sm font-medium text-foreground">{category.title}</span>
+                      <span className="text-sm font-medium text-foreground">{location.title}</span>
                       <ChevronRight className="w-4 h-4 text-muted-foreground" />
                     </button>
                   ))}
                 </>
               )}
 
-              {!loading && !error && topicLevel === "topics" && (
+              {!loading && !error && topicLevel === "communities" && (
                 <>
-                  {visibleTopics.length === 0 && (
+                  {visibleCommunities.length === 0 && (
                     <div className="text-sm text-muted-foreground px-2 py-2">
-                      No topics found in this category.
+                      No communities found in this location.
                     </div>
                   )}
-                  {visibleTopics.map((topic) => {
-                    const hasSubtopics = subtopics.some((subtopic) => subtopic.topicId === topic.id);
-                    return (
-                      <button
-                        key={topic.id}
-                        onClick={() => handleTopicClick(topic)}
-                        className={cn(
-                          "w-full text-left rounded-lg border px-4 py-3 hover:bg-muted/40 transition-colors flex items-center justify-between",
-                          selectedTopicId === topic.id
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-card/30 text-foreground"
-                        )}
-                      >
-                        <span className="text-sm font-medium">{topic.title}</span>
-                        {hasSubtopics && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
-                      </button>
-                    );
-                  })}
+                  {visibleCommunities.map((community) => (
+                    <button
+                      key={community.id}
+                      onClick={() => handleCommunityClick(community)}
+                      className="w-full text-left rounded-lg border px-4 py-3 hover:bg-muted/40 transition-colors flex items-center justify-between border-border bg-card/30 text-foreground"
+                    >
+                      <span className="text-sm font-medium">{community.title}</span>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                    </button>
+                  ))}
                 </>
               )}
 
-              {!loading && !error && topicLevel === "subtopics" && (
+              {!loading && !error && topicLevel === "fields" && (
                 <>
-                  {visibleSubtopics.length === 0 && (
+                  {visibleFields.length === 0 && (
                     <div className="text-sm text-muted-foreground px-2 py-2">
-                      No subtopics found in this topic.
+                      No fields found in this community.
                     </div>
                   )}
-                  {visibleSubtopics.map((subtopic) => (
+                  {visibleFields.map((communityField) => (
                     <button
-                      key={subtopic.id}
+                      key={communityField.id}
                       onClick={() => {
-                        if (!currentCategory) return;
-                        onSelectTopic(currentCategory, subtopic);
+                        if (!currentLocation) return;
+                        onSelectTopic(currentLocation, communityField);
                       }}
                       className={cn(
                         "w-full text-left rounded-lg border px-4 py-3 hover:bg-muted/40 transition-colors",
-                        selectedTopicId === subtopic.id
+                        selectedTopicId === communityField.id
                           ? "border-primary bg-primary/10 text-primary"
                           : "border-border bg-card/30 text-foreground"
                       )}
                     >
-                      <span className="text-sm font-medium">{subtopic.title}</span>
+                      <span className="text-sm font-medium">{communityField.title}</span>
                     </button>
                   ))}
                 </>

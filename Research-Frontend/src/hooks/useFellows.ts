@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { getUserFacingErrorMessage } from "@/lib/errorMessage";
 import type { FellowResearcher } from "@/types/research";
 
 export const useFellows = () => {
@@ -26,7 +27,7 @@ export const useFellows = () => {
       })
       .catch((err) => {
         if (!isActive) return;
-        setError(err instanceof Error ? err.message : "Failed to fetch fellows");
+        setError(getUserFacingErrorMessage(err, "Unable to load the researcher list."));
       })
       .finally(() => {
         if (!isActive) return;

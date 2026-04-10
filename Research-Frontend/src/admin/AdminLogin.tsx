@@ -30,7 +30,7 @@ const AdminLogin = ({
       setToken(data.token);
       setStatus("Welcome back. Redirecting to dashboard.");
       toast.success("Logged in.");
-      navigate("/admin/subtopics", { replace: true });
+      navigate("/admin/fields", { replace: true });
     } catch (error) {
       const message = getErrorMessage(error, "Login failed");
       setStatus(message);
@@ -45,7 +45,7 @@ const AdminLogin = ({
           <p className="text-xs uppercase tracking-[0.4em] text-slate-400">Admin Access</p>
           <h1 className="mt-3 text-3xl font-semibold text-slate-100">Login</h1>
           <p className="mt-2 text-sm text-slate-400">
-            Sign in to manage categories, topics, subtopics, documents, and videos.
+            Sign in to manage locations, communities, fields, media, and featured researchers.
           </p>
 
           <form className="mt-6 flex flex-col gap-4" onSubmit={handleLogin}>

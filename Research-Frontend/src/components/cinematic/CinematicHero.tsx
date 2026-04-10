@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, FileText } from "lucide-react";
 import { useAudio } from "@/contexts/AudioContext";
-import { useMenu } from "@/contexts/MenuContext";
+import { useResearch } from "@/contexts/ResearchContext";
 import DocumentDrawer from "@/components/video/DocumentDrawer";
 import { useHeroVideo } from "@/hooks/useHeroVideo";
 
@@ -15,7 +15,7 @@ const CinematicHero = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout>();
   const { globalMuted, globalVolume } = useAudio();
-  const { openSidebar } = useMenu();
+  const { clearSelection, setActiveExplorerSection } = useResearch();
   const mockDocuments = [
     { id: "h1", title: "Overview Brief", url: "#", type: "PDF" },
     { id: "h2", title: "Field Notes", url: "#", type: "PDF" },
@@ -73,7 +73,6 @@ const CinematicHero = () => {
         featuredIsVideo ? (
         <video
           ref={videoRef}
-          src={featuredVideo?.mediaUrl}
           poster={featuredVideo?.thumbnail}
           className="absolute inset-0 w-full h-full object-cover"
           loop
@@ -83,7 +82,9 @@ const CinematicHero = () => {
           onClick={togglePlay}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
-        />
+        >
+          <source src={featuredVideo?.mediaUrl} type={featuredVideo?.mimeType} />
+        </video>
         ) : (
           <img
             src={featuredVideo?.mediaUrl}
@@ -129,7 +130,10 @@ const CinematicHero = () => {
               {/* CTA */}
               <div className="flex flex-wrap gap-3">
                 <button
-                  onClick={openSidebar}
+                  onClick={() => {
+                    clearSelection();
+                    setActiveExplorerSection("topics");
+                  }}
                   className="px-6 py-3 bg-primary text-primary-foreground font-medium text-sm hover:bg-primary/90 transition-colors"
                 >
                   Explore Research

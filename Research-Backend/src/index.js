@@ -2,24 +2,17 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import path from "path";
-import { fileURLToPath } from "url";
 
 // --- Environment ---
 dotenv.config();
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 const port = process.env.PORT || 4000;
-
-// --- Upload directory ---
-const uploadDir = path.join(__dirname, "uploads");
 
 // --- Express app ---
 const app = express();
 
 // --- CORS config ---
 const corsOptions = {
-  origin: "https://climatehindukush.info", // frontend domain
+  origin: "http://localhost:8080", // frontend domain
   credentials: true,                        // allow cookies/auth headers
   methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
@@ -43,19 +36,17 @@ app.use((req, res, next) => {
   next();
 });
 
-// --- Serve static uploads ---
-app.use("/uploads", express.static(uploadDir));
-
 // --- Health check ---
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
 // --- Import routes ---
 import authRoutes from "./routes/auth.js";
 import videoRoutes from "./routes/videos.js";
-import categoryRoutes from "./routes/categories.js";
-import topicRoutes from "./routes/topics.js";
-import subtopicRoutes from "./routes/subtopics.js";
-import subtopicDocumentRoutes from "./routes/subtopicDocuments.js";
+import locationRoutes from "./routes/locations.js";
+import communityRoutes from "./routes/communities.js";
+import fieldRoutes from "./routes/fields.js";
+import communityFieldRoutes from "./routes/communityFields.js";
+import fieldDocumentRoutes from "./routes/subtopicDocuments.js";
 import researchFellowRoutes from "./routes/researchFellows.js";
 import galleryCategoryRoutes from "./routes/galleryCategories.js";
 import galleryMediaRoutes from "./routes/galleryMedia.js";
@@ -63,10 +54,11 @@ import galleryMediaRoutes from "./routes/galleryMedia.js";
 // --- Mount routes ---
 app.use("/api/auth", authRoutes);
 app.use("/api/videos", videoRoutes);
-app.use("/api/categories", categoryRoutes);
-app.use("/api/topics", topicRoutes);
-app.use("/api/subtopics", subtopicRoutes);
-app.use("/api/subtopic-documents", subtopicDocumentRoutes);
+app.use("/api/locations", locationRoutes);
+app.use("/api/communities", communityRoutes);
+app.use("/api/fields", fieldRoutes);
+app.use("/api/community-fields", communityFieldRoutes);
+app.use("/api/field-documents", fieldDocumentRoutes);
 app.use("/api/research-fellows", researchFellowRoutes);
 app.use("/api/gallery-categories", galleryCategoryRoutes);
 app.use("/api/gallery-media", galleryMediaRoutes);

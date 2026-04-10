@@ -1,29 +1,38 @@
-export type Category = {
+export type Location = {
   id: string;
   title: string;
   description: string | null;
 };
 
-export type Topic = {
+export type Community = {
   id: string;
-  categoryId: string;
+  locationId: string;
   title: string;
   description: string | null;
 };
 
-export type Subtopic = {
+export type Field = {
   id: string;
-  topicId: string;
   title: string;
   description: string | null;
-  hasAnimatedDocs: boolean;
 };
 
-export type ResearchTopic = Topic | Subtopic;
+export type CommunityField = {
+  id: string;
+  communityId: string;
+  fieldId: string;
+  locationId: string;
+  title: string;
+  description: string | null;
+  locationTitle: string;
+  communityTitle: string;
+  fieldDescription: string | null;
+  mediaCount: number;
+};
 
 export type Video = {
   id: string;
-  topicId: string | null;
+  communityFieldId: string | null;
   title: string;
   description: string;
   duration: string;
@@ -31,10 +40,12 @@ export type Video = {
   thumbnail: string;
   mediaUrl: string;
   mediaType: "video" | "image";
+  mimeType: string;
   tags: string[];
 };
 
 export type FellowVideo = {
+  id: string;
   filename: string;
   original_name: string;
   storage_path: string;
@@ -42,6 +53,7 @@ export type FellowVideo = {
   size_bytes: number;
   thumbnail_url?: string;
   url: string;
+  created_at?: string;
 };
 
 export type FellowResearcher = {
@@ -51,41 +63,53 @@ export type FellowResearcher = {
   affiliation: string | null;
   bio: string | null;
   avatar_url: string | null;
-  video_id: string | null;
   created_at: string;
-  video?: FellowVideo | null;
+  media: FellowVideo[];
 };
 
-export type BackendCategory = {
+export type BackendLocation = {
   id: string;
   name: string;
   description: string | null;
   created_at: string;
 };
 
-export type BackendTopic = {
+export type BackendCommunity = {
   id: string;
-  category_id: string;
+  location_id: string;
   name: string;
   description: string | null;
   created_at: string;
 };
 
-export type BackendSubtopic = {
+export type BackendField = {
   id: string;
-  topic_id: string;
   name: string;
   description: string | null;
-  has_animated_docs: boolean;
   created_at: string;
+};
+
+export type BackendCommunityField = {
+  id: string;
+  community_id: string;
+  field_id: string;
+  description: string | null;
+  created_at: string;
+  location_id: string;
+  location_name: string;
+  community_name: string;
+  field_name: string;
+  field_description: string | null;
+  media_count: number;
 };
 
 export type BackendVideo = {
   id: string;
-  subtopic_id: string | null;
+  community_field_id: string | null;
   original_name: string;
   url: string;
   is_hero?: boolean;
+  is_intro?: boolean;
   thumbnail_url?: string;
   created_at: string;
   mime_type: string;
