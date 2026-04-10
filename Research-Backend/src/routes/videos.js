@@ -182,6 +182,22 @@ const toVideoResponse = (_req, video) => {
   };
 };
 
+const communityFieldExists = async (communityFieldId) => {
+  if (!communityFieldId) {
+    return true;
+  }
+
+  const result = await query(
+    `SELECT 1
+     FROM community_fields
+     WHERE id = $1
+     LIMIT 1`,
+    [communityFieldId]
+  );
+
+  return result.rowCount > 0;
+};
+
 const storeUploadedFiles = async ({
   req,
   files,
@@ -207,6 +223,18 @@ const storeUploadedFiles = async ({
   }
 
   try {
+    if (communityFieldId) {
+      const assignmentExists = await communityFieldExists(communityFieldId);
+      if (!assignmentExists) {
+        return {
+          status: 400,
+          body: {
+            error: "The selected field assignment no longer exists. Refresh the page and try again.",
+          },
+        };
+      }
+    }
+
     const cloudinaryReady =
       !!process.env.CLOUDINARY_CLOUD_NAME &&
       !!process.env.CLOUDINARY_API_KEY &&

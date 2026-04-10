@@ -10,17 +10,24 @@ const port = process.env.PORT || 4000;
 // --- Express app ---
 const app = express();
 
-// --- CORS config ---
+// --- CORS config (FIXED) ---
 const corsOptions = {
-  origin: "http://localhost:8080", // frontend domain
-  credentials: true,                        // allow cookies/auth headers
+  origin: [
+    "https://climatehindukush.info",
+    "https://www.climatehindukush.info"
+  ],
+  credentials: true,
   methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   preflightContinue: false,
   optionsSuccessStatus: 204,
 };
+
+// IMPORTANT: CORS must be first
 app.use(cors(corsOptions));
-app.options("*", cors(corsOptions)); // handle preflight requests
+
+// IMPORTANT: Explicit preflight handling (FIX for uploads)
+app.options("*", cors(corsOptions));
 
 // --- Body parsers (500MB limit for uploads) ---
 app.use(express.json({ limit: "500mb" }));
@@ -77,3 +84,4 @@ app.use((err, _req, res, _next) => {
 
 // --- Start server ---
 app.listen(port, () => console.log(`Video backend listening on port ${port}`));
+                                                             
